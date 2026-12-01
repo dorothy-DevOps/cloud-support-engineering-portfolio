@@ -1,0 +1,7 @@
+services:
+  app:
+    image: busybox:1.36
+    environment:
+     APP_ENV: ${APP_ENV}
+     APP_PORT: ${APP_PORT}
+    command: sleep 3600
