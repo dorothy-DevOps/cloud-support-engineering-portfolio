@@ -728,6 +728,89 @@ Useful when monitoring an application while testing it, such as refreshing a web
 
 **Result:** `HTTP/1.1 200 OK` – Nginx successfully served the website.
 
+## Docker Compose
+
+Docker Compose is used to define and manage multi-container applications
+using a YAML configuration file, usually named `compose.yaml`.
+
+### 1. Configuration and service management
+
+| Command | Purpose |
+|---|---|
+| `docker compose config` | Validates and displays the resolved Compose configuration |
+| `docker compose up -d` | Creates and starts services in the background |
+| `docker compose ps` | Displays service status, including health status when available |
+| `docker compose logs` | Displays logs from all services |
+| `docker compose logs web` | Displays logs from the web service |
+| `docker compose down` | Stops and removes project containers and networks |
+
+### 2. Health checks
+
+A health check tests whether an application inside a container is responding
+as expected.
+
+| Status | Meaning |
+|---|---|
+| `running` | The container's main process is executing |
+| `healthy` | The configured health check is passing |
+| `unhealthy` | The configured health check has repeatedly failed |
+
+Example health check:
+
+```yaml
+healthcheck:
+  test: ["CMD", "curl", "-f", "http://localhost"]
+  interval: 30s
+  timeout: 10s
+  retries: 3
+  start_period: 5s
+
+  ### 3. Container Health Inspection and Service Dependencies
+
+#### A. Inspecting container health
+
+Check the health status of all services:
+
+```bash
+docker compose ps
+```
+
+Inspect a specific container's running and health status:
+
+```bash
+docker inspect --format='Status: {{.State.Status}} | Health: {{.State.Health.Status}}' CONTAINER_NAME
+```
+
+Display detailed container information:
+
+```bash
+docker inspect CONTAINER_NAME
+```
+
+Health-check information is stored under `.State.Health`.
+
+#### B. Configuring service dependencies
+
+**Short-form dependency:**
+
+```yaml
+depends_on:
+  - database
+```
+
+Controls startup order but does not wait for the database to become healthy.
+
+**Health-based dependency:**
+
+```yaml
+depends_on:
+  database:
+    condition: service_healthy
+```
+
+Waits for the database health check to pass before starting the dependent service.
+
+**Important:** Health-based startup coordination does not guarantee that a dependency remains healthy after startup. Applications should implement connection retries and error handling to handle database interruptions.
 
 # 6. Advanced Docker
 
